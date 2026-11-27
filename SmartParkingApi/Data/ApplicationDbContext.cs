@@ -14,6 +14,9 @@ public class ApplicationDbContext : DbContext
   public DbSet<Motorbike> Motorbikes { get; set; }
   public DbSet<User> Users { get; set; }
 
+  // Parking history
+  public DbSet<ParkingSession> ParkingSessions { get; set; }
+
   protected override void OnModelCreating(ModelBuilder modelBuilder)
   {
     // Config the Vehicle hierarchy using TPH (Table Per Hierarchy)
