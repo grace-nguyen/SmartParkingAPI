@@ -20,7 +20,19 @@ public class ParkingService : IParkingService
 
   public async Task AddVehicleAsync(Vehicle vehicle)
   {
+    var parkingSession = new ParkingSession
+    {
+      LicensePlate = vehicle.LicensePlate,
+      VehicleType = vehicle.GetType().Name,
+      EntryTime = vehicle.EntryTime,
+      HourlyRate = vehicle.HourlyRate,
+      ExitTime = null,
+      TotalFee = null
+    };
+    
     _context.Vehicles.Add(vehicle);
+    _context.ParkingSessions.Add(parkingSession);
+    
     await _context.SaveChangesAsync();
   }
 
