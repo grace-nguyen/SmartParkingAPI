@@ -12,9 +12,6 @@ public class VehicleDto
   [Required(ErrorMessage = "Vehicle type is required")]
   [EnumDataType(typeof(VehicleType), ErrorMessage = "Vehicle type must be Car, Van, or Motorbike")]
   public required VehicleType VehicleType { get; set; }
-
-  [Range(0, 100, ErrorMessage = "Hourly rate must be a positive number")]
-  public decimal HourlyRate { get; set; }
 }
 
 public class VehicleResponseDto

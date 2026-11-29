@@ -104,27 +104,44 @@ public class ParkingController : ControllerBase
 
   public async Task<IActionResult> CheckoutVehicle(string licensePlate)
   {
-    var vehicle = await _parkingService.CheckoutVehicleAsync(licensePlate);
-    if (vehicle == null)
+    var session = await _parkingService
+      .CheckoutVehicleAsync(licensePlate);
+
+    if (session == null)
     {
-      return NotFound(new { message = $"Vehicle with license plate {licensePlate} not found" });
+      return NotFound(new
+      {
+        message = $"Vehicle with license plate {licensePlate} not found"
+      });
     }
 
-    var fee = vehicle.CalculateParkingFee();
-    var duration = DateTime.Now - vehicle.EntryTime;
+    var duration = session.ExitTime!.Value - session.EntryTime;
+
     return Ok(new
     {
       message = "Vehicle checked out successfully",
       data = new
       {
-        licensePlate = vehicle.LicensePlate,
-        entryTime = vehicle.EntryTime,
-        exitTime = DateTime.Now,
+        licensePlate = session.LicensePlate,
+        entryTime = session.EntryTime,
+        exitTime = session.ExitTime,
         duration = $"{Math.Floor(duration.TotalHours)}h {duration.Minutes}m",
-        totalFee = fee.ToString("C2"),
+        totalFee = session.TotalFee,
         currency = "AUD"
       }
     });
+  }
+
+  [HttpGet("history")]
+  [Authorize(Roles = UserRoles.Admin)]
+  public async Task<IActionResult> GetParkingHistory()
+  {
+    var sessions = await _parkingService.GetParkingHistoryAsync();
+
+    var result = sessions
+      .Select(s => s.ToHistoryDto())
+      .ToList();
+    return Ok(result);
   }
 }
 
