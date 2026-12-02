@@ -20,6 +20,17 @@ public class ParkingService : IParkingService
 
   public async Task AddVehicleAsync(Vehicle vehicle)
   {
+    // Check if the vehicle is already parked
+    var vehicleExits = await _context.Vehicles
+      .AnyAsync(v => v.LicensePlate == vehicle.LicensePlate);
+
+    if (vehicleExits)
+    {
+      throw new InvalidOperationException(
+        "Vehicle is already parked"
+      );
+    }
+    
     var parkingSession = new ParkingSession
     {
       LicensePlate = vehicle.LicensePlate,
