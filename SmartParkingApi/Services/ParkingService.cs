@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SmartParkingApi.Data;
 using SmartParkingApi.Models;
+using SmartParkingApi.Exceptions;
 
 namespace SmartParkingApi.Services;
 
@@ -26,8 +27,8 @@ public class ParkingService : IParkingService
 
     if (vehicleExits)
     {
-      throw new InvalidOperationException(
-        "Vehicle is already parked"
+      throw new VehicleAlreadyParkedException(
+        vehicle.LicensePlate
       );
     }
     

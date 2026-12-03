@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using SmartParkingApi.Data;
 using SmartParkingApi.Models;
 using SmartParkingApi.Services;
+using SmartParkingApi.Exceptions;
 using Xunit;
 
 namespace SmartParkingApi.Tests;
@@ -67,7 +68,7 @@ public class ParkingServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task AddVehicleAsync_DuplicateLicensePlate_ShouldThrowException()
+    public async Task AddVehicleAsync_DuplicateLicensePlate_ShouldThrowVehicleAlreadyParkedException()
     {
         //Arrange
         var entryTime = new DateTime(2026, 1, 1, 10, 0, 0);
@@ -81,7 +82,7 @@ public class ParkingServiceTests : IDisposable
         _context.ChangeTracker.Clear();
 
         //Act & Assert
-        await Assert.ThrowsAsync<InvalidOperationException>(
+        await Assert.ThrowsAsync<VehicleAlreadyParkedException>(
             () => _service.AddVehicleAsync(secondVehicle)
         );
 

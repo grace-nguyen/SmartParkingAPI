@@ -56,6 +56,7 @@ public class ParkingController : ControllerBase
 
   [HttpPost]
   [Authorize(Roles = UserRoles.Admin + "," + UserRoles.Staff)]
+  [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
   public async Task<IActionResult> AddVehicle([FromBody] VehicleDto vehicleDto)
   {
     Vehicle? newVehicle = vehicleDto.VehicleType switch
@@ -90,7 +91,7 @@ public class ParkingController : ControllerBase
     await _parkingService.AddVehicleAsync(newVehicle);
 
     return CreatedAtAction(
-      nameof(GetParkingVehicles), 
+      nameof(GetByPlate), 
       new { licensePlate = newVehicle.LicensePlate }, 
       new {
         message = "Vehicle added successfully",
