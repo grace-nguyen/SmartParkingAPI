@@ -6,6 +6,7 @@ namespace SmartParkingApi.Services
   {
     Task<List<Vehicle>> GetVehiclesAsync();
     Task AddVehicleAsync(Vehicle vehicle);
-    Task<Vehicle?> CheckoutVehicleAsync(string licensePlate);
+    Task<ParkingSession?> CheckoutVehicleAsync(string licensePlate);
+    Task<List<ParkingSession>> GetParkingHistoryAsync();
   }
 }

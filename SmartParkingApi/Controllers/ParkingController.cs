@@ -56,13 +56,29 @@ public class ParkingController : ControllerBase
 
   [HttpPost]
   [Authorize(Roles = UserRoles.Admin + "," + UserRoles.Staff)]
+  [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status409Conflict)]
   public async Task<IActionResult> AddVehicle([FromBody] VehicleDto vehicleDto)
   {
     Vehicle? newVehicle = vehicleDto.VehicleType switch
     {
-      VehicleType.Car => new Car(vehicleDto.LicensePlate, DateTime.Now, vehicleDto.HourlyRate > 0 ? vehicleDto.HourlyRate : 10.0),
-      VehicleType.Van => new Van(vehicleDto.LicensePlate, DateTime.Now, vehicleDto.HourlyRate > 0 ? vehicleDto.HourlyRate : 15.0),
-      VehicleType.Motorbike => new Motorbike(vehicleDto.LicensePlate, DateTime.Now, vehicleDto.HourlyRate > 0 ? vehicleDto.HourlyRate : 5.0),
+      VehicleType.Car => new Car(
+        vehicleDto.LicensePlate, 
+        DateTime.Now, 
+        ParkingRates.CarHourly
+      ),
+
+      VehicleType.Van => new Van(
+        vehicleDto.LicensePlate, 
+        DateTime.Now, 
+        ParkingRates.VanHourly
+      ),
+
+      VehicleType.Motorbike => new Motorbike(
+        vehicleDto.LicensePlate, 
+        DateTime.Now, 
+        ParkingRates.MotorbikeHourly
+      ),
+
       _ => null
     };
 
@@ -74,11 +90,14 @@ public class ParkingController : ControllerBase
     // Add the new vehicle to the parking service
     await _parkingService.AddVehicleAsync(newVehicle);
 
-    return CreatedAtAction(nameof(GetParkingVehicles), new { licensePlate = newVehicle.LicensePlate }, new
-    {
-      message = "Vehicle added successfully",
-      data = newVehicle
-    });
+    return CreatedAtAction(
+      nameof(GetByPlate), 
+      new { licensePlate = newVehicle.LicensePlate }, 
+      new {
+        message = "Vehicle added successfully",
+        data = newVehicle
+      }
+    );
   }
 
   [HttpDelete("{licensePlate}")]
@@ -86,27 +105,44 @@ public class ParkingController : ControllerBase
 
   public async Task<IActionResult> CheckoutVehicle(string licensePlate)
   {
-    var vehicle = await _parkingService.CheckoutVehicleAsync(licensePlate);
-    if (vehicle == null)
+    var session = await _parkingService
+      .CheckoutVehicleAsync(licensePlate);
+
+    if (session == null)
     {
-      return NotFound(new { message = $"Vehicle with license plate {licensePlate} not found" });
+      return NotFound(new
+      {
+        message = $"Vehicle with license plate {licensePlate} not found"
+      });
     }
 
-    var fee = vehicle.CalculateParkingFee();
-    var duration = DateTime.Now - vehicle.EntryTime;
+    var duration = session.ExitTime!.Value - session.EntryTime;
+
     return Ok(new
     {
       message = "Vehicle checked out successfully",
       data = new
       {
-        licensePlate = vehicle.LicensePlate,
-        entryTime = vehicle.EntryTime,
-        exitTime = DateTime.Now,
+        licensePlate = session.LicensePlate,
+        entryTime = session.EntryTime,
+        exitTime = session.ExitTime,
         duration = $"{Math.Floor(duration.TotalHours)}h {duration.Minutes}m",
-        totalFee = fee.ToString("C2"),
+        totalFee = session.TotalFee,
         currency = "AUD"
       }
     });
+  }
+
+  [HttpGet("history")]
+  [Authorize(Roles = UserRoles.Admin)]
+  public async Task<IActionResult> GetParkingHistory()
+  {
+    var sessions = await _parkingService.GetParkingHistoryAsync();
+
+    var result = sessions
+      .Select(s => s.ToHistoryDto())
+      .ToList();
+    return Ok(result);
   }
 }
 

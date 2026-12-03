@@ -17,6 +17,37 @@ namespace SmartParkingApi.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "8.0.0");
 
+            modelBuilder.Entity("SmartParkingApi.Models.ParkingSession", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("EntryTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("ExitTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("HourlyRate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LicensePlate")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal?>("TotalFee")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("VehicleType")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ParkingSessions");
+                });
+
             modelBuilder.Entity("SmartParkingApi.Models.User", b =>
                 {
                     b.Property<int>("Id")
@@ -48,8 +79,8 @@ namespace SmartParkingApi.Migrations
                     b.Property<DateTime>("EntryTime")
                         .HasColumnType("TEXT");
 
-                    b.Property<double>("HourlyRate")
-                        .HasColumnType("REAL");
+                    b.Property<decimal>("HourlyRate")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("VehicleType")
                         .IsRequired()
